@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío Integrador 1 - Teoría de Errores</title>
+    
+    <!-- Configuración de MathJax para renderizar LaTeX -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f0fa; /* Lavanda pastel */
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --primary-color: #a8d5e2; /* Azul pastel */
+            --primary-hover: #8bc4d6;
+            --secondary-color: #f9d5e5; /* Rosa pastel */
+            --border-color: #d1c4e9;
+            --accent-color: #b5e2fa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            font-size: 15px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #4a4a4a;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            color: #555;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            color: #5a5a5a;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .input-field label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #666;
+        }
+
+        input[type="number"] {
+            font-family: 'Consolas', monospace;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            font-family: 'Consolas', monospace;
+            background-color: var(--primary-color);
+            color: #333;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fafafa;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+            display: none; /* Oculto hasta que se calcule */
+        }
+
+        .results p {
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #d15b7b;
+        }
+
+        /* Ajustes para MathJax */
+        mjx-container {
+            font-size: 1.1em !important;
+        }
+
+        @media (max-width: 600px) {
+            .input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Desafío Integrador — Cálculo I</h1>
+            <p>Error Absoluto, Relativo, Taylor y Propagación del Error</p>
+        </header>
+
+        <!-- EJERCICIO 1 -->
+        <div class="card">
+            <h2>Ejercicio 1 — Error absoluto, relativo y propagación</h2>
+            <p>Un ingeniero mide el lado de una placa cuadrada obteniendo $x_a$, mientras que el valor certificado es $x_v$.</p>
+            
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="ej1-xa">Valor aproximado $x_a$ (cm):</label>
+                    <input type="number" id="ej1-xa" value="12.4" step="0.01">
+                </div>
+                <div class="input-field">
+                    <label for="ej1-xv">Valor verdadero $x_v$ (cm):</label>
+                    <input type="number" id="ej1-xv" value="12.5" step="0.01">
+                </div>
+            </div>
+            <button onclick="calcularEjercicio1()">Calcular Ejercicio 1</button>
+
+            <div class="results" id="resultado-ej1">
+                <!-- Los resultados se inyectan aquí -->
+            </div>
+        </div>
+
+        <!-- EJERCICIO 2 -->
+        <div class="card">
+            <h2>Ejercicio 2 — Taylor, error de aproximación y residuo</h2>
+            <p>Sea $f(x) = e^x$. Se aproxima el valor de $e^x$ usando polinomios de Taylor alrededor de $a = 0$.</p>
+            
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="ej2-x">Valor de $x$ a evaluar:</label>
+                    <input type="number" id="ej2-x" value="0.3" step="0.01">
+                </div>
+            </div>
+            <button onclick="calcularEjercicio2()">Calcular Ejercicio 2</button>
+
+            <div class="results" id="resultado-ej2">
+                <!-- Los resultados se inyectan aquí -->
+            </div>
+        </div>
+
+        <!-- EJERCICIO 3 -->
+        <div class="card">
+            <h2>Ejercicio 3 — Síntesis integradora (Péndulo)</h2>
+            <p>Estimación de la gravedad $g = \frac{4\pi^2 L}{T^2}$ mediante un péndulo simple.</p>
+            
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="ej3-L">Longitud $L$ (m):</label>
+                    <input type="number" id="ej3-L" value="1.000" step="0.001">
+                </div>
+                <div class="input-field">
+                    <label for="ej3-dL">Incertidumbre $\Delta L$ (m):</label>
+                    <input type="number" id="ej3-dL" value="0.002" step="0.001">
+                </div>
+            </div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="ej3-T">Período $T$ (s):</label>
+                    <input type="number" id="ej3-T" value="2.006" step="0.001">
+                </div>
+                <div class="input-field">
+                    <label for="ej3-dT">Incertidumbre $\Delta T$ (s):</label>
+                    <input type="number" id="ej3-dT" value="0.004" step="0.001">
+                </div>
+                <div class="input-field">
+                    <label for="ej3-greal">$g_{real}$ (m/s²):</label>
+                    <input type="number" id="ej3-greal" value="9.8" step="0.1">
+                </div>
+            </div>
+            <button onclick="calcularEjercicio3()">Calcular Ejercicio 3</button>
+
+            <div class="results" id="resultado-ej3">
+                <!-- Los resultados se inyectan aquí -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función auxiliar para actualizar MathJax
+        function renderMath() {
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function calcularEjercicio1() {
+            const xa = parseFloat(document.getElementById('ej1-xa').value);
+            const xv = parseFloat(document.getElementById('ej1-xv').value);
+
+            if (isNaN(xa) || isNaN(xv) || xv === 0) {
+                alert("Por favor, ingrese valores numéricos válidos (xv no puede ser 0).");
+                return;
+            }
+
+            // a) Error absoluto
+            const Ea = Math.abs(xv - xa);
+            // b) Error relativo porcentual
+            const Er = (Ea / Math.abs(xv)) * 100;
+            // c) Propagación al área (A = x^2) usando Delta x = Ea
+            // Delta A = |2*x_v| * Delta x
+            const DeltaA = 2 * Math.abs(xv) * Ea;
+            // d) Error relativo propagado al área
+            const ErA = (DeltaA / Math.abs(xv * xv)) * 100;
+
+            const resDiv = document.getElementById('resultado-ej1');
+            resDiv.style.display = 'block';
+            resDiv.innerHTML = `
+                <h3>Resultados:</h3>
+                <p><strong>a) Error absoluto ($E_a$):</strong></p>
+                <p>$$E_a = |x_v - x_a| = |${xv} - ${xa}| = \\mathbf{${Ea.toFixed(4)}} \\text{ cm}$$</p>
+                
+                <p><strong>b) Error relativo porcentual ($E_r$):</strong></p>
+                <p>$$E_r(\\%) = \\frac{${Ea.toFixed(4)}}{|${xv}|} \\times 100\\% = \\mathbf{${Er.toFixed(4)}\\%}$$</p>
+                
+                <p><strong>c) Error absoluto propagado al área ($\\Delta A$):</strong></p>
+                <p>$$\\Delta A \\approx |2x_v| \\cdot E_a = |2(${xv})| \\cdot ${Ea.toFixed(4)} = \\mathbf{${DeltaA.toFixed(4)}} \\text{ cm}^2$$</p>
+                
+                <p><strong>d) Error relativo porcentual propagado al área ($E_r(A)$):</strong></p>
+                <p>$$E_r(A) = \\frac{\\Delta A}{A} \\times 100\\% = \\frac{${DeltaA.toFixed(4)}}{${(xv*xv).toFixed(4)}} \\times 100\\% = \\mathbf{${ErA.toFixed(4)}\\%}$$</p>
+                <p><em>Nota: El error relativo del área es el doble del error relativo del lado, debido a la potencia cuadrada.</em></p>
+            `;
+            renderMath();
+        }
+
+        function calcularEjercicio2() {
+            const x = parseFloat(document.getElementById('ej2-x').value);
+
+            if (isNaN(x)) {
+                alert("Por favor, ingrese un valor numérico válido.");
+                return;
+            }
+
+            // Valores reales
+            const valorReal = Math.exp(x);
+
+            // a) Polinomios
+            const P1_val = 1 + x;
+            const P2_val = 1 + x + (Math.pow(x, 2) / 2);
+
+            // c) Errores
+            const Ea1 = Math.abs(valorReal - P1_val);
+            const Er1 = (Ea1 / valorReal) * 100;
+            
+            const Ea2 = Math.abs(valorReal - P2_val);
+            const Er2 = (Ea2 / valorReal) * 100;
+
+            // d) Residuo de Lagrange para P2
+            // R_2(x) = (e^xi / 3!) * x^3. Acotado por xi en (0, x) -> e^xi <= e^x
+            const cotaResiduo = (Math.exp(x) / 6) * Math.pow(x, 3);
+
+            const resDiv = document.getElementById('resultado-ej2');
+            resDiv.style.display = 'block';
+            resDiv.innerHTML = `
+                <h3>Resultados:</h3>
+                <p><strong>Valor real de $e^{${x}}$:</strong> ${valorReal.toFixed(6)}</p>
+                
+                <p><strong>a) Polinomios de Taylor:</strong></p>
+                <p>$P_1(x) = 1 + x$</p>
+                <p>$P_2(x) = 1 + x + \\frac{x^2}{2}$</p>
+                
+                <p><strong>b) Aproximaciones para $x = ${x}$:</strong></p>
+                <p>$P_1(${x}) = ${P1_val.toFixed(6)}$</p>
+                <p>$P_2(${x}) = ${P2_val.toFixed(6)}$</p>
+                
+                <p><strong>c) Comparación de errores:</strong></p>
+                <p>Para $P_1$: $E_a = ${Ea1.toFixed(6)}$, $E_r = \\mathbf{${Er1.toFixed(4)}\\%}$</p>
+                <p>Para $P_2$: $E_a = ${Ea2.toFixed(6)}$, $E_r = \\mathbf{${Er2.toFixed(4)}\\%}$</p>
+                
+                <p><strong>d) Cota superior de error (Residuo de Lagrange para $P_2$):</strong></p>
+                <p>$$R_2(x) = \\frac{e^\\xi}{3!}x^3 \\leq \\frac{e^{${x}}}{6}(${x})^3 = \\mathbf{${cotaResiduo.toFixed(6)}}$$</p>
+                <p>El error absoluto real de $P_2$ es ${Ea2.toFixed(6)}, el cual es <strong>menor o igual</strong> a la cota calculada (${cotaResiduo.toFixed(6)}), demostrando la validez del teorema de Taylor.</p>
+            `;
+            renderMath();
+        }
+
+        function calcularEjercicio3() {
+            const L = parseFloat(document.getElementById('ej3-L').value);
+            const dL = parseFloat(document.getElementById('ej3-dL').value);
+            const T = parseFloat(document.getElementById('ej3-T').value);
+            const dT = parseFloat(document.getElementById('ej3-dT').value);
+            const greal = parseFloat(document.getElementById('ej3-greal').value);
+
+            if (isNaN(L) || isNaN(dL) || isNaN(T) || isNaN(dT) || isNaN(greal) || T === 0) {
+                alert("Por favor, ingrese valores válidos (T no puede ser 0).");
+                return;
+            }
+
+            const PI2 = Math.PI * Math.PI;
+
+            // a) Valor experimental y errores
+            const g_exp = (4 * PI2 * L) / (T * T);
+            const Ea = Math.abs(greal - g_exp);
+            const Er = (Ea / greal) * 100;
+
+            // b) Derivadas parciales
+            const dg_dL = (4 * PI2) / (T * T);
+            const dg_dT = -(8 * PI2 * L) / Math.pow(T, 3);
+
+            // c) Propagación del error
+            const Delta_g = Math.abs(dg_dL) * dL + Math.abs(dg_dT) * dT;
+
+            // d) Taylor de grado 1 para g(T) alrededor de T0 = 2
+            const T0 = 2;
+            const g_T0 = (4 * PI2 * L) / (T0 * T0);
+            const dg_dT_T0 = -(8 * PI2 * L) / Math.pow(T0, 3);
+            const P1_T = g_T0 + dg_dT_T0 * (T - T0);
+
+            const resDiv = document.getElementById('resultado-ej3');
+            resDiv.style.display = 'block';
+            resDiv.innerHTML = `
+                <h3>Resultados:</h3>
+                <p><strong>a) Valor experimental de $g$:</strong></p>
+                <p>$$g = \\frac{4\\pi^2 L}{T^2} = \\frac{4\\pi^2 (${L})}{(${T})^2} = \\mathbf{${g_exp.toFixed(4)}} \\text{ m/s}^2$$</p>
+                <p>Error absoluto: $E_a = |${greal} - ${g_exp.toFixed(4)}| = \\mathbf{${Ea.toFixed(4)}} \\text{ m/s}^2$</p>
+                <p>Error relativo: $E_r = \\mathbf{${Er.toFixed(4)}\\%}$</p>
+                
+                <p><strong>b) Derivadas parciales:</strong></p>
+                <p>$$\\frac{\\partial g}{\\partial L} = \\frac{4\\pi^2}{T^2} = \\mathbf{${dg_dL.toFixed(4)}}$$</p>
+                <p>$$\\frac{\\partial g}{\\partial T} = -\\frac{8\\pi^2 L}{T^3} = \\mathbf{${dg_dT.toFixed(4)}}$$</p>
+                
+                <p><strong>c) Propagación del error ($\\Delta g$):</strong></p>
+                <p>$$\\Delta g \\approx \\left|\\frac{\\partial g}{\\partial L}\\right|\\Delta L + \\left|\\frac{\\partial g}{\\partial T}\\right|\\Delta T$$</p>
+                <p>$$\\Delta g \\approx (${Math.abs(dg_dL).toFixed(4)})(${dL}) + (${Math.abs(dg_dT).toFixed(4)})(${dT}) = \\mathbf{${Delta_g.toFixed(4)}} \\text{ m/s}^2$$</p>
+                <p><em>Análisis:</em> El error experimental observado ($E_a = ${Ea.toFixed(4)}$) es menor que la incertidumbre propagada calculada ($\\Delta g = ${Delta_g.toFixed(4)}$). Esto indica que la discrepancia observada es <strong>coherente</strong> con las incertidumbres de medición de $L$ y $T$.</p>
+                
+                <p><strong>d) Integración con Taylor (Aproximación lineal de $g(T)$ en $T_0 = 2$):</strong></p>
+                <p>$$g(T) \\approx g(2) + g'(2)(T - 2)$$</p>
+                <p>$$g(2) = \\frac{4\\pi^2 L}{4} = ${g_T0.toFixed(4)}$$</p>
+                <p>$$g'(2) = -\\frac{8\\pi^2 L}{8} = ${dg_dT_T0.toFixed(4)}$$</p>
+                <p>$$P_1(T) = ${g_T0.toFixed(4)} + (${dg_dT_T0.toFixed(4)})(${T} - 2) = \\mathbf{${P1_T.toFixed(4)}} \\text{ m/s}^2$$</p>
+                <p><em>Discusión:</em> El valor calculado directamente en (a) es $${g_exp.toFixed(4)}$. El valor usando Taylor de grado 1 es $${P1_T.toFixed(4)}$. Son sumamente cercanos. La fórmula de propagación de error de primer orden se basa precisamente en esta linealización (diferencial total), por lo que ambos métodos (Taylor y propagación) representan la misma aproximación lineal de la función en un entorno del punto de interés.</p>
+            `;
+            renderMath();
+        }
+    </script>
+</body>
+</html>
